@@ -32,19 +32,46 @@ jobs:
           cp THREE-LICENSE.txt public/
           sed -i "s|src=drive\.js>|src=\"drive.js?v=$GITHUB_SHA\">|" public/index.html
           grep -Fq "drive.js?v=$GITHUB_SHA" public/index.html
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: public
+          name: site
+          path: |
+            public/index.html
+            public/drive.js
+            public/Kairo.html
+            public/THREE-LICENSE.txt
+          if-no-files-found: error
+          retention-days: 1
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
     permissions:
+      contents: write
       pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: gh-pages
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: _build
+      - name: Publish tested game files to gh-pages
+        run: |
+          for file in index.html drive.js Kairo.html THREE-LICENSE.txt; do
+            test -s "_build/$file"
+            cp "_build/$file" "$file"
+            git add -- "$file"
+          done
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Publish KAIRO from $GITHUB_SHA"
+            git push origin HEAD:gh-pages
+          fi
+      # A push made with GITHUB_TOKEN does not start a branch-based Pages build.
+      - name: Request Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
