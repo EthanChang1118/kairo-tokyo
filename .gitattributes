@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.blend binary
+*.jpg binary
+*.png binary
+assets/models.js linguist-generated=true
+assets/images.js linguist-generated=true
+drive.js linguist-generated=true
+public/** linguist-generated=true
+Kairo.html linguist-generated=true

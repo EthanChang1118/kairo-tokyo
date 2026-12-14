@@ -1,0 +1,10 @@
+node_modules/
+assets/cache/
+*.blend[0-9]*
+*.zip
+*.bundle
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db

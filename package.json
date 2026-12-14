@@ -1,0 +1,20 @@
+{
+  "name": "kairo-ryusen",
+  "version": "2.2.0",
+  "description": "KAIRO • 東京 日本橋與龍川區",
+  "scripts": {
+    "test": "node physics.test.cjs && node traffic.test.mjs && node quality.test.cjs",
+    "build": "esbuild game.js --bundle --minify --outfile=public/drive.js && cp index.html public/ && node pack.cjs",
+    "start": "python3 -m http.server 3000 --directory public",
+    "bake": "bash bake.sh"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.180.0"
+  },
+  "private": true
+}
