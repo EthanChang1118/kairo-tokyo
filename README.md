@@ -10,6 +10,8 @@
 
 ## 快速開始
 
+[直接在瀏覽器遊玩](https://ethanchang1118.github.io/kairo-tokyo/) · [開啟最新單檔版](https://ethanchang1118.github.io/kairo-tokyo/Kairo.html)
+
 下載 [Kairo.html](Kairo.html) 後，用桌面版 Chrome 或 Edge 開啟檔案，等街景出現後按住 W 或 ↑。遊戲自動從自由漫遊開始。音效在第一次操作後啟用。勿用文件閱讀器的靜態預覽遊玩。
 
 如果本機瀏覽器限制開啟 HTML，可在解壓縮後的專案目錄執行下方命令，再前往 http://localhost:3000 。預先建置的版本無需下載任何模型、地圖、圖片或聲音。
@@ -75,6 +77,12 @@
 1. 使用 Node.js 22 以上執行 `npm ci`、`npm test` 及 `npm run build`。建置會讓根目錄與 public 的入口和腳本一致，並輸出可獨立使用的 HTML。
 2. 若要修改網格，在 Blender 4.3 編輯 assets 內的模型，保留物件命名前綴與 origin 屬性。用 Linux、Blender、g++、Python 3、NumPy 及 Pillow 執行 `bash bake.sh` 後再建置。export.py 用 Blender 的 BVH 做局部遮蔽烘焙。bake.py 與 raster.cpp 負責產生相容模式使用的視圖。
 3. 如需完全從腳本產生十份 Blender 來源，可在備份手動修改後執行 `bash bake.sh --model`，這會重寫對應的 .blend。使用 `blender -b -P assets/tokyo_showcase.py` 可重建東京展示場景。
+
+## 發布至 GitHub Pages
+
+推送或合併到 `main` 時，[GitHub Actions](https://github.com/EthanChang1118/kairo-tokyo/actions/workflows/pages.yml) 會用 Node.js 24 執行 `npm ci`、`npm test` 和 `npm run build`。測試或建置失敗時，網站會保留原版。若有修改 Blender 模型，請先烘焙並一併提交更新後的 `assets/models.js` 和 `assets/images.js`。
+
+網站從 `gh-pages` 的根目錄發布。工作流程只更新遊戲首頁、程式、單檔版及授權文字。它會比對線上首頁和程式是否與建置結果一致。要重新發布，請在上方 Actions 連結選擇 **Run workflow**，使用 `main` 分支。已開啟的遊戲重新整理後即可載入新版。
 
 ## 驗證
 

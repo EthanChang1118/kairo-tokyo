@@ -8,7 +8,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: pages
+  group: kairo-publish
   cancel-in-progress: false
 
 jobs:
@@ -46,6 +46,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
       pages: write
@@ -70,8 +71,33 @@ jobs:
             git commit -m "Publish KAIRO from $GITHUB_SHA"
             git push origin HEAD:gh-pages
           fi
-      # A push made with GITHUB_TOKEN does not start a branch-based Pages build.
-      - name: Request Pages build
+      - name: Start Pages only if the push did not trigger it
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/pages/builds"
+          commit=$(git rev-parse HEAD)
+          for attempt in {1..5}; do
+            sleep 3
+            read -r latest status <<< "$(gh api "$endpoint/latest" --jq '[.commit,.status] | @tsv')"
+            if [[ "$latest" == "$commit" && "$status" != errored ]]; then
+              echo "Pages build for $commit is $status"
+              exit 0
+            fi
+          done
+          gh api --method POST "$endpoint"
+      - name: Verify the published game
+        run: |
+          site="https://ethanchang1118.github.io/kairo-tokyo/"
+          for attempt in {1..40}; do
+            if curl -fsS --max-time 10 "${site}?check=$GITHUB_SHA" -o "$RUNNER_TEMP/home.html" &&
+               cmp -s index.html "$RUNNER_TEMP/home.html"; then
+              curl -fsS --retry 3 --max-time 45 "${site}drive.js?v=$GITHUB_SHA" -o "$RUNNER_TEMP/drive.js"
+              cmp drive.js "$RUNNER_TEMP/drive.js"
+              echo "[Play KAIRO]($site) · $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 8
+          done
+          echo "::error::GitHub Pages has not served the new game version."
+          exit 1
